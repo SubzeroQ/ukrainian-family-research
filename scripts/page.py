@@ -309,6 +309,8 @@ def md(text, base):
         if mode == "p":
             t = inline(" ".join(buf), base)
             out.append(t if t.startswith("<figure") else f"<p>{t}</p>")
+        elif mode == "q":
+            out.append(f'<p class="detail"><b class="dl">Деталь</b>{inline(" ".join(buf), base)}</p>')
         elif mode in ("ul", "ol"):
             out.append(f"<{mode}>" + "".join(f"<li>{inline(b, base)}</li>" for b in buf) + f"</{mode}>")
         elif mode == "t":
@@ -321,7 +323,8 @@ def md(text, base):
     for line in text.splitlines() + [""]:
         h = re.match(r"(#{1,3})\s+(.*?)(?:\s*\{#([\w-]+)\})?\s*$", line)
         li = re.match(r"\s*(?:([-*])|\d+[.)])\s+(.*)", line)
-        new = "h" if h else "t" if line.lstrip().startswith("|") else ("ul" if li[1] else "ol") if li else "p" if line.strip() else None
+        q = re.match(r"\s*>\s?(?:Деталь:\s*)?(.*)", line)
+        new = "h" if h else "q" if q else "t" if line.lstrip().startswith("|") else ("ul" if li[1] else "ol") if li else "p" if line.strip() else None
         if new != mode or new in ("h", None):
             flush()
         if new == "h":
@@ -332,7 +335,7 @@ def md(text, base):
                 toc.append(f'<li><a href="#{hid}">{escape(h[2])}</a></li>')
         elif new:
             mode = new
-            buf.append(li[2] if li else line.strip())
+            buf.append(q[1].strip() if new == "q" else li[2] if li else line.strip())
     return "\n".join(out), "".join(toc)
 
 
@@ -344,6 +347,7 @@ a{color:#812f34;text-underline-offset:3px}figure{margin:1.2em 0}figure img{max-w
 svg a{text-decoration:none}.nm{font-size:15px;font-weight:700;fill:#23221f}.sb,.gl,.ct{font-size:12px;fill:#625d5a}.yr{font-size:14px;font-weight:700;fill:#3b552b}.big{font-size:20px;fill:#a49a8a}.pn{font-size:14px;font-weight:700;fill:#242323}
 .pn,.ct{stroke:#fff;stroke-width:3.5px;paint-order:stroke}table{border-collapse:collapse;width:100%;font:15px/1.5 system-ui,sans-serif}th,td{border-bottom:1px solid #d5cfca;padding:8px 10px;text-align:left;vertical-align:top}
 .st{font:600 12px/1 system-ui,sans-serif;padding:3px 7px;border-radius:9px;white-space:nowrap}.ok{background:#eaf2e9;color:#285d39}.one{background:#eaf0f7;color:#344f70}.may{background:#faf0d9;color:#725011}.no{background:#f8e9e7;color:#842f34}
+.detail{margin:14px 0 18px;padding:10px 14px;border-left:3px solid #812f34;background:#f8efed;border-radius:0 8px 8px 0}.dl{display:block;font:600 12px/1.4 system-ui,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:#812f34}
 @media(max-width:640px){main{margin:0;padding:22px 16px}}@media print{body{background:#fff}main{margin:0;padding:0;border:0}.tree{width:100%;height:auto}h2,h3{break-after:avoid}figure,tr{break-inside:avoid}}"""
 
 

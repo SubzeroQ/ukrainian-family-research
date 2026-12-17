@@ -37,6 +37,15 @@ class Page(unittest.TestCase):
             self.assertIn("вигаданий приклад", r.stdout)
             self.assertNotRegex(html, r'(src|href)="https?://')
 
+    def test_detail_box(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            c = new_case(tmp)
+            (c / "web-report" / "report.md").write_text("# Розділ\n\nТекст.\n\n> Деталь: підпис **прадіда**, 1926\n> рік.\n\nДалі.\n", encoding="utf-8")
+            run("page.py", "--dir", c)
+            html = (c / "web-report" / "index.html").read_text(encoding="utf-8")
+            self.assertIn('<p class="detail"><b class="dl">Деталь</b>підпис <b>прадіда</b>, 1926 рік.</p>', html)
+            self.assertIn("<p>Далі.</p>", html)
+
     def test_bad_json(self):
         with tempfile.TemporaryDirectory() as tmp:
             c = new_case(tmp)
