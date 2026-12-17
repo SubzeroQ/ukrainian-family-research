@@ -10,13 +10,23 @@ It replies in the language you write in. Made with the diaspora in mind: Canada,
 
 > Install the skill from https://github.com/SubzeroQ/ukrainian-family-research
 
-Claude will read the instructions in [README.md](README.md#інструкція-для-claude) (section «Інструкція для Claude») and do the rest. Then open a new chat and write, for example: "I want to find my Ukrainian ancestors — where do I start?"
+Claude will read the instructions in [README.md](README.md#інструкція-для-claude) (section «Інструкція для Claude») and do the rest. Then open a **new chat** and write, for example: "I want to find my Ukrainian ancestors — where do I start?"
 
 By hand:
 - **Claude Code:** `git clone https://github.com/SubzeroQ/ukrainian-family-research.git ~/.claude/skills/ukrainian-family-research`
 - **Claude on the web or the app:** download `ukrainian-family-research.skill` from the [latest release](https://github.com/SubzeroQ/ukrainian-family-research/releases/latest), then Settings → Capabilities → Skills → upload.
 
 **Updates:** the skill checks GitHub once a day and offers to update. By hand: `python3 ~/.claude/skills/ukrainian-family-research/scripts/update.py --apply`, or ask Claude "update the skill".
+
+## How the search goes
+
+1. **You name who you know.** Claude gives a short form: you, your parents, grandparents. A few names, surnames and villages are enough; "don't know" is fine, and years can be rough.
+2. **Claude searches by itself:** war databases, civil registration and parish books, repression databases, surname origin. Each step takes minutes; the family story builds up over a few conversations.
+3. **Sometimes it asks you** for something small: tick "I'm not a robot" on an archive site, or ask an older relative (it gives you a ready message to forward).
+4. **After every step it reports the same way:** what was found and how sure it is, what it searches next, what you could tell it.
+5. **The result:** a family tree, a migration map, the surname story and copies of documents — and, if you like, a page or PDF for the family.
+
+The same surname is not proof of kinship: Claude checks before adding anyone and says plainly what is only a guess. Come back any time with "continue my family search".
 
 ## What helps it most
 

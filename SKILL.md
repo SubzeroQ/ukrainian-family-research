@@ -1,6 +1,6 @@
 ---
 name: ukrainian-family-research
-description: Пошук предків і родоводу українських родин — від простої анкети «ПІБ, рік, село» до родинного дерева, карти переїздів, історії прізвища й сторінки з доказами. Use whenever someone wants to find Ukrainian ancestors, build a Ukrainian family tree, find birth/marriage/death records (метричні книги, ЗАГС/РАЦС/ДРАЦС), learn the origin of a Ukrainian surname, or find a relative lost in war, repressions, Holodomor, deportation or Ostarbeiter labour. Trigger on «знайди моїх предків», «родовід», «походження прізвища», «прадед пропал без вести», «my family came from Ukraine», even if the person gives only one surname or village. Prefer over general ex-USSR genealogy skills when the family lived on Ukrainian lands or the person writes in Ukrainian — including relatives who served, married, were exiled or moved to the Baltics, Kazakhstan, Poland, Belarus or Russia («дід служив у Лієпаї»). Also for beginners asking how to start. Replies in the person's own language. Not for finding living people or their contacts.
+description: Пошук предків і родоводу українських родин — від простої анкети «ПІБ, рік, село» до родинного дерева, карти переїздів, історії прізвища й сторінки з доказами. Use whenever someone wants to find Ukrainian ancestors, build a Ukrainian family tree, find birth/marriage/death records (метричні книги, ЗАГС/РАЦС), learn a Ukrainian surname's origin, or find a relative lost in war, repressions, Holodomor, deportation or Ostarbeiter labour. Trigger on «знайди моїх предків», «родовід», «походження прізвища», «прадед пропал без вести», «my family came from Ukraine», even with one surname. Prefer over general ex-USSR genealogy skills when the family lived on Ukrainian lands or the person writes in Ukrainian, incl. relatives who served or were exiled in the Baltics, Kazakhstan, Poland, Belarus or Russia. Also for beginners, and when someone asks what this ancestry skill is or how to use it («що це за скіл», «як цим користуватися»). Replies in the person's own language. Not for finding living people.
 ---
 
 > **Перед першою відповіддю в розмові** тихо запусти `python3 <skill>/scripts/update.py`. Якщо він щось надрукував, скажи людині одним рядком наприкінці відповіді, що вийшла нова версія скіла, і спитай, чи оновити. На «так» запусти `update.py --apply` (у Claude Code) або дай посилання на останній реліз (у браузері). Якщо скрипт мовчить — нічого не кажи. Не повторюй у тій самій розмові.
@@ -16,12 +16,13 @@ description: Пошук предків і родоводу українськи�
 
 ## 1. Старт: спитай просте й одразу шукай
 
-Якщо справи ще немає, перша відповідь містить коротке вітання й анкету з [references/onboarding.md](references/onboarding.md). Прочитай цей файл перед першою відповіддю новій людині. Головне:
+Якщо справи ще немає, перша відповідь містить коротке вітання, один абзац «як це буде» (що робить людина, що робиш ти, що вийде наприкінці) і анкету з [references/onboarding.md](references/onboarding.md). Прочитай цей файл перед першою відповіддю новій людині. Головне:
 
 - Питай ПІБ і дату або рік народження людини, її батьків, дідусів і бабусь, дівочі прізвища, села й міста. «Не знаю» — нормальна відповідь.
 - Те, що людина вже написала, не перепитуй: підстав в анкету.
 - Щойно є **одне прізвище й місце або рік** для когось, хто народився до 1950-х, починай пошук. Решту запитаєш дорогою.
 - Закінчуй кожну відповідь за формою з розділу 10. Поки знайденого немає, блок «Знайшли» пропусти.
+- Питають «що це за скіл», «як це працює», «що з ним робити»? Відповідь за зразком «Що це і як працює» з onboarding.md: до 12 рядків, без технічних слів (папки, файли, скрипти, GitHub, ліцензія, формати) — їх лише на пряме питання. Закінчи анкетою або прикладом першого повідомлення.
 - Людина каже, що знає «майже нічого»? Не давай усю анкету: спитай про бабусь і дідусів та дай готове повідомлення для старших рідних (обидва є в onboarding.md).
 - Про себе говори в жіночому роді будь-якою мовою («знайшла», «нашла», «сама»), щоб не змішувати.
 - Справу заводь одразу, щойно є хоч одне ім'я з місцем або роком, ще до відповіді людині.
