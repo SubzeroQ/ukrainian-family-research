@@ -35,6 +35,14 @@ Python 3 and curl (preinstalled on Mac and Linux). For viewing scans — Pillow 
 
 Your case stays on your computer. The skill does not look up living people and publishes nothing without your explicit permission.
 
+
+## For developers
+
+- `scripts/htr.py` searches names in recognised handwriting (your own page notes, PAGE XML, ALTO, JSON) tolerating pre-reform letters, look-alike letters, case endings and line-break hyphens; `htr.py variants` lists likely spellings of a surname.
+- `tests/`: unit tests for the scripts and the skill itself, `python3 -m unittest discover -s tests` (also run on GitHub for every push).
+- `evals/`: behaviour checks on fictional cases (namesakes, a missing record, handwriting, a living person), `python3 evals/run.py` (needs a Claude Code login).
+- `tools/build.py` builds the `.skill` file for a release.
+
 ## Author
 
 Volodymyr Butenko · [Instagram](https://instagram.com/vova.bootenko) · MIT license
