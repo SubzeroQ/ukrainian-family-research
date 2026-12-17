@@ -341,11 +341,41 @@ svg a{text-decoration:none}.nm{font-size:15px;font-weight:700;fill:#23221f}.sb,.
 @media(max-width:640px){main{margin:0;padding:22px 16px}}@media print{body{background:#fff}main{margin:0;padding:0;border:0}.tree{width:100%;height:auto}h2,h3{break-after:avoid}figure,tr{break-inside:avoid}}"""
 
 
+def browser():
+    import shutil
+    for p in ("/Applications/Google Chrome.app/Contents/MacOS/Google Chrome", "/Applications/Chromium.app/Contents/MacOS/Chromium",
+              "/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge",
+              r"C:\Program Files\Google\Chrome\Application\chrome.exe", r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe"):
+        if Path(p).exists():
+            return p
+    for n in ("google-chrome", "google-chrome-stable", "chromium", "chromium-browser", "microsoft-edge", "msedge", "chrome"):
+        if shutil.which(n):
+            return shutil.which(n)
+    return None
+
+
+def pdf(html):
+    """Друк сторінки в PDF через браузер без вікна; нічого не надсилає в мережу."""
+    import subprocess, tempfile
+    b = browser()
+    if not b:
+        stop("для PDF потрібен Chrome, Chromium або Edge; без нього відкрийте index.html і натисніть «Друк → Зберегти як PDF»")
+    out = html.with_name("rodyna.pdf")
+    with tempfile.TemporaryDirectory() as prof:
+        r = subprocess.run([b, "--headless", "--disable-gpu", "--no-first-run", f"--user-data-dir={prof}", "--no-pdf-header-footer",
+                            "--print-to-pdf-no-header", f"--print-to-pdf={out}", html.resolve().as_uri()],
+                           capture_output=True, text=True, timeout=180)
+    if not out.exists() or out.stat().st_size < 2000:
+        stop("PDF не вийшов: " + (r.stderr or "")[-300:])
+    return out
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--dir", required=True)
     ap.add_argument("--title")
     ap.add_argument("--force", action="store_true", help="затерти index.html, зроблений не цим скриптом")
+    ap.add_argument("--pdf", action="store_true", help="ще й PDF для друку (потрібен Chrome, Chromium або Edge)")
     a = ap.parse_args()
     w = Path(a.dir).expanduser() / "web-report"
     try:
@@ -373,6 +403,8 @@ def main():
     if out.exists() and "ukrainian-family-research page.py" not in out.read_text(encoding="utf-8", errors="ignore")[:3000] and not a.force:
         stop(f"{out} зроблено не цим скриптом (вручну чи іншим скілом). Щоб не затерти, перейменуйте його або запустіть із --force")
     out.write_text("\n".join(s), encoding="utf-8")
+    if a.pdf:
+        print(pdf(out))
     print(out)
     if "вигаданий приклад" in rep or tree.get("example"):
         print("УВАГА: на сторінці ще є вигаданий приклад із шаблону.")

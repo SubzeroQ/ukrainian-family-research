@@ -81,6 +81,9 @@ python3 <skill>/scripts/case.py init --dir ~/rodyna/<прізвище> --questio
 | Який документ для якого року й землі (Наддніпрянщина, Галичина, Волинь, Буковина, Закарпаття, Крим)? | [sources-by-period.md](references/sources-by-period.md) |
 | Книги ЗАГС 1917–1950: яка область, який фонд, які архіви мають скани? | [archives-by-oblast.md](references/archives-by-oblast.md) |
 | Молдова, Бессарабія, Буджак, Хотин, Придністров'я, румунські записи | [moldova-bessarabia.md](references/moldova-bessarabia.md) |
+| Литва, Латвія, Естонія: служба, будівництва, католики, депортації 1941 | [baltics.md](references/baltics.md) |
+| Казахстан: заслання, табори, евакуація, цілина | [kazakhstan.md](references/kazakhstan.md) |
+| Росія: Кубань, Зелений Клин, Сибір, служба (коротко) | [russia.md](references/russia.md) |
 | Які сайти й бази відкриваються, чого від них чекати? | [online-sources.md](references/online-sources.md) |
 | Загиблі, полонені, репресовані, Голодомор, виселення, остарбайтери | [war-repression-famine.md](references/war-repression-famine.md) |
 | Як швидко прочитати сотні сторінок сканів? | [reading-scans.md](references/reading-scans.md) |
@@ -118,7 +121,7 @@ python3 <skill>/scripts/scans.py wiki "Архів:ДАПО/Р-9126/4" --grep 192
 Коли є хоча б три покоління або перша вагома знахідка, збери сторінку:
 
 ```bash
-python3 <skill>/scripts/page.py --dir <справа>
+python3 <skill>/scripts/page.py --dir <справа> [--pdf]
 ```
 
 Порядок перевірено на живій родині: **дерево → карта переїздів → зміст → прізвище → лінія батька → лінія матері → уся родина й хронологія → докази з фото → що далі**. Формат `tree.json`, `map.json`, `report.md` і правила в [page.md](references/page.md). Після складання подивися на неї очима (знімок у браузері): чи нічого не накладається й чи зрозуміло без пояснень.
