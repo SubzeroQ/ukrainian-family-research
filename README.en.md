@@ -41,7 +41,7 @@ Works fully in Claude Code; in Claude on the web the case lives only inside the 
 
 ## Requirements
 
-Python 3 and curl (preinstalled on Mac and Linux). For viewing scans — Pillow or ffmpeg. For PDF — Chrome, Chromium or Edge.
+Python 3 and curl (preinstalled on Mac and Linux; on Windows install Python from python.org — curl is already there, and commands use `python` instead of `python3`). For fast scan viewing — Pillow (`python -m pip install --user pillow`) or ffmpeg; without them the skill asks you what to do and everything else works. For PDF — Chrome, Chromium or Edge.
 
 Your case stays on your computer. The skill does not look up living people and publishes nothing without your explicit permission.
 

@@ -60,3 +60,23 @@ class Update(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class Scans(unittest.TestCase):
+    def test_sheet_without_tools_explains_choice(self):
+        import importlib.util, os, subprocess, sys
+        if importlib.util.find_spec("PIL"):
+            self.skipTest("Pillow встановлено")
+        with tempfile.TemporaryDirectory() as tmp:
+            src = Path(tmp) / "book"
+            src.mkdir()
+            (src / "p0001.jpg").write_bytes(b"x")
+            env = dict(os.environ, PATH=tmp)  # без ffmpeg
+            r = subprocess.run([sys.executable, str(ROOT / "scripts" / "scans.py"), "sheet", "--in", str(src), "--out", str(Path(tmp) / "sh")],
+                               capture_output=True, text=True, encoding="utf-8", env=env)
+            self.assertNotEqual(r.returncode, 0)
+            self.assertIn("pip install --user pillow", r.stderr)
+            self.assertIn("scans.py pdf", r.stderr)
+
+    def test_help_lists_pdf(self):
+        self.assertIn("pdf", run("scans.py", "--help").stdout)

@@ -55,7 +55,7 @@ Claude сам прочитає інструкцію нижче й усе зро�
 
 ## Що потрібно
 
-Python 3 і curl (на Mac і Linux вже є). Для перегляду сканів — Pillow або ffmpeg; без них решта працює.
+Python 3 і curl (на Mac і Linux вже є; на Windows поставте Python з python.org, curl там уже є). Для швидкого перегляду сканів — Pillow (`python -m pip install --user pillow`) або ffmpeg; без них скіл спитає, як краще, і решта працює.
 
 ## Що всередині
 

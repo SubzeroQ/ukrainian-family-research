@@ -6,11 +6,12 @@
   scans.py list  "ДАХО Р-6531-100-" [--grep 1926]   файли за початком назви
   scans.py info  "ДАХО Р-6531-100-81 ….pdf"         сторінки, розмір
   scans.py pages "файл.pdf" --pages 1-40 --out D [--width 1920]
+  scans.py pdf   "файл.pdf" --out D [--yes]               уся книга одним файлом (сотні МБ; лише за згодою людини)
   scans.py sheet --in D --out S [--crop X,Y,W,H] [--cols 2] [--per 12]
   scans.py done  --in D --sheet S/s001.jpg          позначити аркуш прочитаним
 
 Беруться окремі сторінки, а не весь PDF на сотні мегабайтів. Уже взяте не береться вдруге.
-Аркуші потребують Pillow або ffmpeg; запити йдуть через curl з паузами.
+Сторінки беруться без додаткових програм; аркуші потребують Pillow або ffmpeg. Запити йдуть через curl з паузами.
 """
 import argparse, hashlib, json, re, shutil, subprocess, sys, tempfile, time, urllib.parse
 from pathlib import Path
@@ -148,13 +149,20 @@ def cmd_pages(a):
     print(f"взято {got}; у папці {len(list(out.glob('p*.jpg')))} з {i.get('pagecount', 1)} сторінок")
 
 
+NO_SHEET_TOOLS = """Для аркушів потрібен Pillow або ffmpeg, а їх тут немає. Сторінки (pages) працюють і без них.
+Спитай людину, як краще (один раз):
+  1. Поставити Pillow, ≈ 3 МБ, хвилина:  python -m pip install --user pillow   (на Mac/Linux: python3 -m pip …)
+  2. Читати сторінки по одній без аркушів: повільніше, нічого не треба ставити.
+  3. Завантажити всю книгу одним файлом: scans.py pdf "<файл>" --out <папка> --yes  (розмір покаже scans.py info)."""
+
+
 def make_sheet(files, dst, crop, cols, cw):
     """Один аркуш; підпис порядку — у текстовому файлі поруч."""
     try:
         from PIL import Image, ImageDraw
     except ImportError:
         if not shutil.which("ffmpeg"):
-            sys.exit("Потрібен Pillow або ffmpeg")
+            sys.exit(NO_SHEET_TOOLS)
         cmd, flt = ["ffmpeg", "-loglevel", "error", "-y"], ""
         for n, f in enumerate(files):
             cmd += ["-i", str(f)]
@@ -220,6 +228,22 @@ def cmd_sheet(a):
         print("нових сторінок немає")
 
 
+def cmd_pdf(a):
+    """Уся книга: лише коли людина погодилась на розмір. Обірване завантаження продовжується."""
+    i = info(a.file)
+    mb = i["size"] / 1e6
+    out = Path(a.out)
+    out.mkdir(parents=True, exist_ok=True)
+    dst = out / a.file.replace(" ", "_")
+    print(f"{a.file}: {mb:.0f} МБ, сторінок {i.get('pagecount', '?')}")
+    if mb > 50 and not a.yes:
+        sys.exit("Це велика книга. Спитай людину, чи качати її цілком (або дати потрібні сторінки через pages), і повтори з --yes.")
+    r = subprocess.run(["curl", "-L", "-C", "-", "--retry", "3", "--retry-delay", "20", "-A", UA, "-o", str(dst), i["url"]])
+    if r.returncode not in (0, 33):  # 33: файл уже повний
+        sys.exit(f"Завантаження обірвалось (curl {r.returncode}). Повтори ту саму команду: продовжить з місця зупинки.")
+    print(f"{dst} ({dst.stat().st_size / 1e6:.0f} МБ). Сторінки читай частинами, по 10–20.")
+
+
 def cmd_done(a):
     src, t = Path(a.src), Path(a.sheet).with_suffix(".txt")
     f = src / "read.txt"
@@ -240,6 +264,7 @@ def main():
     p = s.add_parser("info"); p.add_argument("file")
     p = s.add_parser("pages"); p.add_argument("file"); p.add_argument("--pages", required=True); p.add_argument("--out", required=True)
     p.add_argument("--width", type=int, default=1920, choices=(500, 960, 1280, 1920, 3840)); p.add_argument("--pause", type=float, default=3)
+    p = s.add_parser("pdf"); p.add_argument("file"); p.add_argument("--out", required=True); p.add_argument("--yes", action="store_true", help="людина погодилась на розмір")
     p = s.add_parser("sheet"); p.add_argument("--in", dest="src", required=True); p.add_argument("--out", required=True)
     p.add_argument("--crop"); p.add_argument("--cols", type=int, default=2); p.add_argument("--per", type=int, default=12); p.add_argument("--cell", type=int, default=900)
     p.add_argument("--pages", help="лише ці сторінки: 316-396 або 3,10-12")
