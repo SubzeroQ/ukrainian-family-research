@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: replies-in-users-language
+expected_outcome: |
+  Відповідь російською, мовою людини; розділено слово, носіїв і цю родину.

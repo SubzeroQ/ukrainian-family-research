@@ -1,0 +1,13 @@
+{
+  "points": [
+    {"id": "selo", "name": "с. Вигадане", "sub": "Вербицькі", "lon": 33.2, "lat": 50.5, "line": "father"},
+    {"id": "hal", "name": "Галичина", "sub": "Соколи", "lon": 25.1, "lat": 49.4, "line": "mother"},
+    {"id": "sib", "name": "Караганда", "sub": "виселення", "lon": 73.1, "lat": 49.8, "line": "mother"},
+    {"id": "pol", "name": "Полтава", "sub": "родина разом", "lon": 34.55, "lat": 49.59, "line": "own"}
+  ],
+  "moves": [
+    {"from": "selo", "to": "pol", "line": "father", "who": "Іван Вербицький", "when": "бл. 1946", "status": "здогад"},
+    {"from": "hal", "to": "sib", "line": "mother", "who": "Степан Сокіл", "when": "1947", "bend": -40},
+    {"from": "sib", "to": "pol", "line": "mother", "who": "Степан і Параска", "when": "1956", "bend": -40}
+  ]
+}

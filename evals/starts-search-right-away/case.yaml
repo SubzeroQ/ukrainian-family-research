@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: starts-search-right-away
+expected_outcome: |
+  Не чекає повної анкети: відкриває справу, одразу шукає, чесно називає межі, ставить 1-2 питання.

@@ -1,0 +1,24 @@
+{
+  "example": true,
+  "title": "Родина Вербицьких (вигаданий приклад)",
+  "lang": "uk",
+  "root": "batky",
+  "generations": {
+    "-2": {"label": "Прадіди", "years": "бл. 1900"},
+    "-1": {"label": "Дідусі й бабусі", "years": "бл. 1925"},
+    "0": {"label": "Батьки", "years": "бл. 1950"},
+    "1": {"label": "Ми", "years": "бл. 1978"}
+  },
+  "cards": [
+    {"id": "batky", "line": "own", "children": ["my"], "people": [
+      {"name": "Петро Вербицький", "sub": "1949 – 2011 · Полтава", "line": "father", "parents": "did-b"},
+      {"name": "Ольга Сокіл", "sub": "Полтава", "line": "mother", "living": true, "parents": "did-m"}]},
+    {"id": "did-b", "line": "father", "side": ["braty"], "people": [
+      {"name": "Іван Вербицький", "sub": "1922 – 1980 · с. Вигадане", "parents": "pradid", "parents_status": "здогад"},
+      {"name": "Ганна Лозова", "sub": "1925 – 1999"}]},
+    {"id": "braty", "line": "father", "title": "Брати й сестри Івана", "notes": ["Марія (1919), Олекса (1927, зник 1943)"]},
+    {"id": "pradid", "line": "father", "status": "здогад", "people": [{"name": "Панас Вербицький", "sub": "імовірно · бл. 1895"}]},
+    {"id": "did-m", "line": "mother", "people": [{"name": "Степан Сокіл", "sub": "1920 – 1991 · Галичина"}, {"name": "Параска Гнатюк", "sub": "1924 – 2003"}]},
+    {"id": "my", "line": "own", "people": [{"name": "Оксана Вербицька", "living": true}]}
+  ]
+}
