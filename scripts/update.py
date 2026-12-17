@@ -4,7 +4,7 @@
   update.py            — раз на добу дивиться останній реліз; якщо є новіший, друкує один рядок.
                          Без мережі чи при помилці мовчить. Нічого не надсилає, крім запиту до GitHub.
   update.py --apply    — оновлює скіл: git pull, якщо це клон; інакше завантажує файл .skill
-                         з останнього релізу й замінює папку скіла (стара лишається поруч як резервна копія).
+                         з останнього релізу й замінює папку скіла (стара — у ~/.cache/ukrainian-family-research/old-<версія>).
   update.py --version  — друкує встановлену версію.
 """
 import argparse, io, json, shutil, subprocess, sys, tempfile, time, urllib.request, zipfile
@@ -27,11 +27,22 @@ def key(v):
     return tuple(int(x) for x in v.lstrip("vV").split(".") if x.isdigit())
 
 
+def fetch(url, timeout):
+    """urllib, а якщо Python не має сертифікатів (буває на Mac) — curl."""
+    try:
+        with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": NAME}), timeout=timeout) as r:
+            return r.read()
+    except Exception:
+        if not shutil.which("curl"):
+            raise
+        r = subprocess.run(["curl", "-fsSL", "-m", str(timeout), "-A", NAME, url], capture_output=True)
+        if r.returncode:
+            raise OSError(r.stderr.decode(errors="ignore").strip() or "curl failed")
+        return r.stdout
+
+
 def latest(timeout=5):
-    req = urllib.request.Request(f"https://api.github.com/repos/{REPO}/releases/latest",
-                                 headers={"Accept": "application/vnd.github+json", "User-Agent": NAME})
-    with urllib.request.urlopen(req, timeout=timeout) as r:
-        d = json.load(r)
+    d = json.loads(fetch(f"https://api.github.com/repos/{REPO}/releases/latest", timeout))
     url = next((a["browser_download_url"] for a in d.get("assets", []) if a["name"].endswith(".skill")), None)
     return d["tag_name"].lstrip("vV"), url
 
@@ -72,18 +83,18 @@ def apply():
         return
     if not url:
         sys.exit(f"У релізі немає файлу .skill. Завантажте вручну: https://github.com/{REPO}/releases/latest")
-    with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": NAME}), timeout=60) as r:
-        data = r.read()
+    data = fetch(url, 60)
     z = zipfile.ZipFile(io.BytesIO(data))
     names = z.namelist()
     if f"{NAME}/SKILL.md" not in names or any(n.startswith("/") or ".." in Path(n).parts or not n.startswith(NAME + "/") for n in names):
         sys.exit("Завантажений файл не схожий на цей скіл — нічого не змінено.")
     tmp = Path(tempfile.mkdtemp(prefix=NAME + "-"))
     z.extractall(tmp)
-    backup = HOME.with_name(f"{NAME}.old-{local()}")
+    backup = CACHE.parent / f"old-{local()}"  # не поруч зі скілом: інакше Claude побачить два однакові скіли
+    backup.parent.mkdir(parents=True, exist_ok=True)
     if backup.exists():
         shutil.rmtree(backup)
-    HOME.rename(backup)
+    shutil.move(str(HOME), str(backup))
     shutil.move(str(tmp / NAME), str(HOME))
     shutil.rmtree(tmp, ignore_errors=True)
     try:
