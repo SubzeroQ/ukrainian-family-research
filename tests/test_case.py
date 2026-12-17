@@ -100,3 +100,22 @@ class Case(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class ListCases(unittest.TestCase):
+    def test_list_finds_cases_with_question(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp) / "rodyna"
+            run("case.py", "init", "--dir", root / "mosiny", "--question", "Хто батьки Костянтина?")
+            out = run("case.py", "list", "--root", root).stdout
+            self.assertIn("mosiny", out)
+            self.assertIn("Хто батьки Костянтина?", out)
+
+    def test_list_empty(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            self.assertIn("справ немає", run("case.py", "list", "--root", Path(tmp) / "nema").stdout)
+
+    def test_init_prints_full_path(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            out = run("case.py", "init", "--dir", Path(tmp) / "a", "--question", "x").stdout
+            self.assertIn(str((Path(tmp) / "a").resolve()), out)

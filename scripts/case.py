@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Записи родинної справи: створити, дописати, зберегти доказ, перевірити.
 
+  case.py list    [--root ~/rodyna]                             які справи вже є на цьому комп'ютері
   case.py init    --dir D --question "..."                     нова справа
   case.py add     --dir D --to lyudy колонка=значення ...        новий рядок, номер дається сам
   case.py save    --dir D --file F --person "Хто" --what "Що це" --from "хто це знав"   копія доказу в sources/
@@ -134,8 +135,27 @@ def today():
 
 
 def cmd_init(a):
-    make(Path(a.dir).expanduser(), a.question)
-    print(f"Справу створено: {a.dir}\nПочніть зі stan.md; tree.json і map.json поки що містять вигаданий приклад.")
+    case = Path(a.dir).expanduser().resolve()
+    make(case, a.question)
+    print(f"Справу створено: {case}\nСкажи людині одним реченням, що всі знахідки лежатимуть у цій папці.\n"
+          "Почни зі stan.md; tree.json і map.json поки що містять вигаданий приклад.")
+
+
+def cmd_list(a):
+    root = Path(a.root).expanduser()
+    found = sorted({p.parent for pat in ("*/lyudy.csv", "*/*/lyudy.csv", "*/person-register.csv") for p in root.glob(pat)}) if root.is_dir() else []
+    if not found:
+        print(f"У {root} справ немає. Нову заводь там: case.py init --dir {root / '<прізвище>'} --question …")
+        return
+    for c in sorted(found, key=lambda c: -max(f.stat().st_mtime for f in c.rglob("*") if f.is_file())):
+        last = max(f.stat().st_mtime for f in c.rglob("*") if f.is_file())
+        st = c / "stan.md"
+        q = ""
+        if st.exists():
+            m = re.search(r"\*\*Питання:\*\*\s*(.+)", st.read_text(encoding="utf-8", errors="replace"))
+            q = m[1].strip() if m else ""
+        n = len(table(c, "lyudy")) if (c / "lyudy.csv").exists() else "старий формат"
+        print(f"{c}\n    змінено {datetime.fromtimestamp(last):%Y-%m-%d}; людей: {n}" + (f"; питання: {q[:120]}" if q else ""))
 
 
 def cmd_columns(a):
@@ -431,8 +451,11 @@ def cmd_convert(a):
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="cmd", required=True)
-    for c in ("init", "add", "set", "save", "columns", "check", "convert"):
+    for c in ("list", "init", "add", "set", "save", "columns", "check", "convert"):
         p = sub.add_parser(c)
+        if c == "list":
+            p.add_argument("--root", default="~/rodyna", help="де шукати справи")
+            continue
         p.add_argument("--dir", required=(c != "columns"), help=None if c != "columns" else "не потрібен")
         if c == "init":
             p.add_argument("--question", required=True)
