@@ -16,6 +16,12 @@ import argparse, contextlib, csv, hashlib, os, re, shutil, sys, time
 from datetime import datetime
 from pathlib import Path
 
+for _s in (sys.stdout, sys.stderr):  # Windows-консоль інакше не друкує українські літери
+    try:
+        _s.reconfigure(encoding="utf-8", errors="replace")
+    except (AttributeError, ValueError):
+        pass
+
 ASSETS = Path(__file__).resolve().parent.parent / "assets"
 # таблиця: (літера номера, колонки після «номер»)
 TABLES = {

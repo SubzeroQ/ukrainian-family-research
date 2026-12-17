@@ -9,6 +9,12 @@ import argparse, base64, json, math, mimetypes, re, sys
 from html import escape
 from pathlib import Path
 
+for _s in (sys.stdout, sys.stderr):  # Windows-консоль інакше не друкує українські літери
+    try:
+        _s.reconfigure(encoding="utf-8", errors="replace")
+    except (AttributeError, ValueError):
+        pass
+
 GUESS = ("здогад", "hypothesis")  # пунктир
 COL = {"father": "#b4592a", "mother": "#2b6a8a", "own": "#3a6b4a"}
 CW, GAP, VGAP, SIDE = 264, 26, 64, 18

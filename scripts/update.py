@@ -10,6 +10,12 @@
 import argparse, io, json, shutil, subprocess, sys, tempfile, time, urllib.request, zipfile
 from pathlib import Path
 
+for _s in (sys.stdout, sys.stderr):  # Windows-консоль інакше не друкує українські літери
+    try:
+        _s.reconfigure(encoding="utf-8", errors="replace")
+    except (AttributeError, ValueError):
+        pass
+
 REPO = "SubzeroQ/ukrainian-family-research"
 NAME = "ukrainian-family-research"
 HOME = Path(__file__).resolve().parent.parent

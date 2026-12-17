@@ -28,6 +28,12 @@ import unicodedata
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
+for _s in (sys.stdout, sys.stderr):  # Windows-консоль інакше не друкує українські літери
+    try:
+        _s.reconfigure(encoding="utf-8", errors="replace")
+    except (AttributeError, ValueError):
+        pass
+
 TEXT = (".txt", ".xml", ".json")
 IMAGES = (".jpg", ".jpeg", ".png", ".webp", ".tif", ".tiff")
 DASHES = "-‐‑–—¬=⸗"

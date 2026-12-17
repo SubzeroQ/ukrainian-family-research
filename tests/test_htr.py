@@ -36,7 +36,7 @@ class Find(unittest.TestCase):
 
     def test_cli_empty_folder(self):
         with tempfile.TemporaryDirectory() as d:
-            r = subprocess.run([sys.executable, str(ROOT / "scripts/htr.py"), "find", "--in", d, "--term", "Бутенко"], capture_output=True, text=True)
+            r = subprocess.run([sys.executable, str(ROOT / "scripts/htr.py"), "find", "--in", d, "--term", "Бутенко"], capture_output=True, text=True, encoding="utf-8")
             self.assertNotEqual(r.returncode, 0)
 
 

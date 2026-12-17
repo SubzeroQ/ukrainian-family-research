@@ -13,6 +13,12 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.dont_write_bytecode = True
 from case import ROLES, die, family, table  # noqa: E402
 
+for _s in (sys.stdout, sys.stderr):  # Windows-консоль інакше не друкує українські літери
+    try:
+        _s.reconfigure(encoding="utf-8", errors="replace")
+    except (AttributeError, ValueError):
+        pass
+
 
 def lines(level, tag, text):
     """Довгий текст ділимо: рядок GEDCOM має межу довжини."""

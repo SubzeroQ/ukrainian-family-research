@@ -15,6 +15,12 @@
 import argparse, json, re, shutil, subprocess, sys, tempfile, time
 from pathlib import Path
 
+for _s in (sys.stdout, sys.stderr):  # Windows-консоль інакше не друкує українські літери
+    try:
+        _s.reconfigure(encoding="utf-8", errors="replace")
+    except (AttributeError, ValueError):
+        pass
+
 ROOT = Path(__file__).resolve().parent.parent
 BEHAVIOR = Path(__file__).resolve().parent / "behavior"
 NAME = "ukrainian-family-research"
