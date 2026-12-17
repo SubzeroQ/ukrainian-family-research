@@ -8,6 +8,7 @@
   case.py set     --dir D Л-2 колонка=значення ...           змінити наявний рядок
   case.py columns                                               які є таблиці й колонки
   case.py check   --dir D                                       помилки й підозрілі місця
+  case.py moments --dir D                                       живі моменти з даних: вік на весіллі, дитина після весілля, річниці…
   case.py convert --from СТАРА --dir НОВА                        перенести справу зі скілу ex-ussr-kinship-research
 
 Таблиці: lyudy (люди), dokazy (докази), fakty (факти), zvyazky (хто кому ким), poshuk (де шукали).
@@ -348,6 +349,136 @@ def cmd_check(a):
     return 1 if err else 0
 
 
+# ---- живі моменти ----
+PATRON = re.compile(r"(ович|евич|йович|ьович|ич|івна|ївна|овна|евна|инична|ична)$", re.I)
+WEDDING = re.compile(r"шлюб|вінчан|весілл|одруж", re.I)
+BIRTH = re.compile(r"народж|хрещ", re.I)
+DEATH = re.compile(r"смерт|помер|похов", re.I)
+RANK = {"доведено": 3, "одне джерело": 2, "здогад": 1, "суперечка": 0, "спростовано": -1}
+
+
+def when(text):
+    """(рік, місяць, день, точно?) з «12.03.1899», «1899-03-12», «бл. 1866», «1910»."""
+    t = text or ""
+    m = re.search(r"(?<!\d)(\d\d?)\.(\d\d?)\.(1[5-9]\d\d|20\d\d)(?!\d)", t)
+    if m and 1 <= int(m[2]) <= 12:
+        return int(m[3]), int(m[2]), int(m[1]), True
+    m = re.search(r"(?<!\d)(1[5-9]\d\d|20\d\d)-(\d\d)-(\d\d)(?!\d)", t)
+    if m and 1 <= int(m[2]) <= 12:
+        return int(m[1]), int(m[2]), int(m[3]), True
+    m = re.search(r"(?<!\d)(1[5-9]\d\d|20\d\d)(?!\d)", t)
+    return (int(m[1]), None, None, False) if m else None
+
+
+def given(name):
+    ws = re.sub(r"\(.*?\)", "", name).split()
+    for i, w in enumerate(ws):
+        if PATRON.search(w) and i > 0:
+            return ws[i - 1].lower()
+    return None
+
+
+def cmd_moments(a):
+    case = Path(a.dir).expanduser()
+    people = {r["номер"]: r for r in table(case, "lyudy") if not r["нотатки"].lower().startswith("не наш")}
+    facts = table(case, "fakty")
+    links = [r for r in table(case, "zvyazky") if r["певність"] != "спростовано"]
+    born_word = lambda p: {"ж": "народилася", "ч": "народився"}.get(people.get(p, {}).get("стать", ""), "народився(лася)")
+    name = lambda p: re.sub(r"\s*\(.*?\)", "", people[p]["хто"]).strip() if p in people else p
+    out = []
+
+    def say(text, sure, *ids, gentle=False):
+        out.append((RANK.get(sure, 0), text, sure, ids, gentle))
+
+    born, wed, died = {}, {}, {}
+    for p, r in people.items():
+        d = when(r["народження"])
+        if d:
+            born[p] = (d, "одне джерело", "")
+    for f in facts:
+        if f["певність"] in ("спростовано", "суперечка"):
+            continue
+        d = when(f["коли"])
+        if not d:
+            continue
+        for p in refs(f["про кого"], "Л"):
+            if p not in people:
+                continue
+            if BIRTH.search(f["подія"]) and (p not in born or d[3] >= born[p][0][3]):
+                born[p] = (d, f["певність"], f["номер"])
+            elif WEDDING.search(f["подія"]):
+                wed[p] = (d, f["певність"], f["номер"])
+            elif DEATH.search(f["подія"]):
+                died[p] = (d, f["певність"], f["номер"])
+    par, pairs = family(links)
+    kids = {}
+    for x, y, r in par:
+        if x in people and y in people:
+            kids.setdefault(x, []).append((y, r["певність"]))
+    worst = lambda *s: min(s, key=lambda v: RANK.get(v, 0))
+    # весілля → перша дитина; вік на весіллі
+    for x, y, r in pairs:
+        w = wed.get(x) or wed.get(y)
+        if not w:
+            continue
+        for p in (x, y):
+            if p in born and p in people:
+                age = w[0][0] - born[p][0][0]
+                if 14 <= age <= 70:
+                    say(f"{name(p)} {'вийшла заміж' if people[p]['стать'] == 'ж' else 'одружився'} {'' if born[p][0][3] and w[0][3] else 'приблизно '}у {age} р.",
+                        worst(w[1], born[p][1], r["певність"]), p, w[2])
+        common = sorted({c for c, _ in kids.get(x, [])} & {c for c, _ in kids.get(y, [])}, key=lambda c: born.get(c, ((9999,),))[0])
+        first = next((c for c in common if c in born), None)
+        if first:
+            b = born[first][0]
+            if b[3] and w[0][3]:
+                months = (b[0] - w[0][0]) * 12 + (b[1] - w[0][1]) + (b[2] - w[0][2]) / 30
+                if 0 < months < 8.5:
+                    say(f"{name(first)} {born_word(first)} за {months:.0f} міс. після весілля батьків", worst(w[1], born[first][1]), first, w[2], gentle=True)
+                elif 0 < months <= 36:
+                    say(f"{name(first)} {born_word(first)} через {months:.0f} міс. після весілля батьків — перша дитина в записах", worst(w[1], born[first][1]), first, w[2])
+            elif 0 <= b[0] - w[0][0] <= 3:
+                say(f"{name(first)} {born_word(first)} десь через {b[0] - w[0][0] or 'менше ніж'} {'рік' if b[0] - w[0][0] <= 1 else 'роки'} після весілля батьків",
+                    worst(w[1], born[first][1]), first, w[2])
+    # вік батьків, багато дітей, ім'я через покоління
+    for x, cs in kids.items():
+        if len(cs) >= 5:
+            say(f"У {name(x)} щонайменше {len(cs)} дітей за записами", worst(*[s for _, s in cs]), x)
+        for c, s in cs:
+            if x in born and c in born:
+                age = born[c][0][0] - born[x][0][0]
+                if 14 <= age <= 19 or age >= 42:
+                    say(f"{name(x)} мав(ла) {'лише ' if age < 20 else ''}{age} р., коли {born_word(c)} {name(c)}", worst(s, born[x][1], born[c][1]), x, c)
+            g, gx = given(name(c)), None
+            for gc, s2 in kids.get(c, []):
+                if g and given(name(gc)) == given(name(x)) and given(name(x)):
+                    say(f"Ім'я {given(name(x)).capitalize()} пройшло через покоління: {name(x)} → онук(а) {name(gc)}", worst(s, s2), x, gc)
+    # старі документи й річниці
+    today = datetime.now()
+    for r in table(case, "dokazy"):
+        d = when(r["дата документа"]) or when(r["що це"])
+        if d and today.year - d[0] >= 80 and r["вид"] not in WEAK:
+            say(f"Документу {r['номер']} ({r['що це'][:60]}) {today.year - d[0]} років", "доведено", r["номер"])
+    for kind, src in (("народження", born), ("весілля", wed), ("смерті", died)):
+        for p, (d, sure, f) in src.items():
+            if d[3]:
+                try:
+                    nxt = datetime(today.year, d[1], d[2])
+                except ValueError:
+                    continue
+                days = (nxt.date() - today.date()).days
+                if 0 <= days <= 21:
+                    say(f"{'Сьогодні' if days == 0 else f'Через {days} дн.'} — {today.year - d[0]} років від {kind}: {name(p)} ({d[2]:02d}.{d[1]:02d}.{d[0]})"
+                        + (" — дата за старим стилем" if "ст. ст" in (people[p]["народження"] if kind == "народження" else "") else ""), sure, p, f)
+    if not out:
+        print("Поки моментів немає: бракує точних дат народження, шлюбу чи зв'язків. Вони з'являться разом зі знахідками.")
+        return
+    for rank, text, sure, ids, gentle in sorted(out, key=lambda o: -o[0]):
+        tag = "делікатно: лише фактом, без жартів і без сторінки без згоди" if gentle else ("лише як «можливо»" if rank < 2 else sure)
+        print(f"• {text}  [{tag}; {', '.join(i for i in ids if i)}]")
+    print("\nКажи людині щонайбільше один момент за раз, лише з певних даних, її мовою й тепло. Див. references/moments.md.")
+
+
 # Лише для читання чужого формату: стара колонка → наша
 OLD = {
     "lyudy": ("person-register.csv", "person_id", {"preferred_label": "хто", "names_as_written": "інші написання", "birth_estimate": "народження",
@@ -451,7 +582,7 @@ def cmd_convert(a):
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="cmd", required=True)
-    for c in ("list", "init", "add", "set", "save", "columns", "check", "convert"):
+    for c in ("list", "init", "add", "set", "save", "columns", "check", "moments", "convert"):
         p = sub.add_parser(c)
         if c == "list":
             p.add_argument("--root", default="~/rodyna", help="де шукати справи")
@@ -477,7 +608,7 @@ def main():
             p.add_argument("--ref", default="", help="архівний шифр")
             p.add_argument("--url", default="", help="звідки взято")
     a = ap.parse_args()
-    if a.cmd in ("add", "set", "save", "check") and not Path(a.dir).expanduser().is_dir():
+    if a.cmd in ("add", "set", "save", "check", "moments") and not Path(a.dir).expanduser().is_dir():
         die(f"немає папки {a.dir}")
     return globals()["cmd_" + a.cmd](a) or 0
 

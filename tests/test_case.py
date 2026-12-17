@@ -119,3 +119,31 @@ class ListCases(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             out = run("case.py", "init", "--dir", Path(tmp) / "a", "--question", "x").stdout
             self.assertIn(str((Path(tmp) / "a").resolve()), out)
+
+
+class Moments(unittest.TestCase):
+    def test_moments_from_case(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            c = new_case(tmp)
+            add = lambda *v: run("case.py", "add", "--dir", c, "--to", *v)
+            add("lyudy", "хто=Іван Степанович Вигаданий", "стать=ч", "народження=12.05.1878", "живе=ні")
+            add("lyudy", "хто=Марія Онисимівна Вигадана", "стать=ж", "народження=03.01.1880", "живе=ні")
+            add("lyudy", "хто=Петро Іванович Вигаданий", "стать=ч", "живе=ні")
+            add("lyudy", "хто=Іван Петрович Вигаданий", "стать=ч", "живе=ні")
+            add("lyudy", "хто=Тезка Петро", "нотатки=не наш: інший батько")
+            add("fakty", "про кого=Л-1; Л-2", "подія=шлюб", "коли=02.02.1899", "певність=одне джерело")
+            add("fakty", "про кого=Л-3", "подія=народження", "коли=12.06.1899", "певність=одне джерело")
+            add("zvyazky", "хто=Л-1", "ким є=чоловік", "кому=Л-2", "певність=одне джерело")
+            add("zvyazky", "хто=Л-1", "ким є=батько", "кому=Л-3", "певність=одне джерело")
+            add("zvyazky", "хто=Л-2", "ким є=мати", "кому=Л-3", "певність=одне джерело")
+            add("zvyazky", "хто=Л-3", "ким є=батько", "кому=Л-4", "певність=одне джерело")
+            out = run("case.py", "moments", "--dir", c).stdout
+            self.assertIn("вийшла заміж у 19 р.", out)
+            self.assertIn("за 4 міс. після весілля", out)
+            self.assertIn("делікатно", out)
+            self.assertIn("Ім'я Іван пройшло через покоління", out)
+            self.assertNotIn("Тезка", out)
+
+    def test_no_moments_yet(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            self.assertIn("Поки моментів немає", run("case.py", "moments", "--dir", new_case(tmp)).stdout)
