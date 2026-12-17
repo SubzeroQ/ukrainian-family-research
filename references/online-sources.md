@@ -27,7 +27,7 @@
 | Ресурс | Навіщо |
 |---|---|
 | ✅ [Національний банк репресованих](https://www.reabit.org.ua/nbr/) | репресовані в Україні |
-| ✅ [Відкритий список](https://ru.openlist.wiki/) ([укр.](https://ua.openlist.wiki/)) | репресовані СРСР |
+| ✅ [Відкритий список](https://ru.openlist.wiki/) ([укр.](https://ua.openlist.wiki/)) | репресовані СРСР. Звичайний пошук без браузера порожній; працює `https://ru.openlist.wiki/api.php?action=query&list=allpages&apprefix=<Прізвище>&format=json`, текст сторінки — `action=parse&page=<назва>&prop=wikitext` |
 | ✅ [Електронний архів визвольного руху](https://avr.org.ua/) | документи КГБ, УПА, ОУН |
 | ✅ [Музей Голодомору](https://holodomormuseum.org.ua/), [обласні томи Книги пам'яті](https://resource.history.org.ua/item/0008366) | жертви 1932–1933 за сільрадами |
 | ✅ [memorybook.org.ua](https://memorybook.org.ua/) | книги пам'яті |

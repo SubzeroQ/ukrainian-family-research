@@ -427,8 +427,7 @@ def main():
     sub = ap.add_subparsers(dest="cmd", required=True)
     for c in ("init", "add", "set", "save", "columns", "check", "convert"):
         p = sub.add_parser(c)
-        if c != "columns":
-            p.add_argument("--dir", required=True)
+        p.add_argument("--dir", required=(c != "columns"), help=None if c != "columns" else "не потрібен")
         if c == "init":
             p.add_argument("--question", required=True)
         if c == "add":
