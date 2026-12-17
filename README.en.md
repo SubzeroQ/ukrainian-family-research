@@ -16,6 +16,8 @@ By hand:
 - **Claude Code:** `git clone https://github.com/SubzeroQ/ukrainian-family-research.git ~/.claude/skills/ukrainian-family-research`
 - **Claude on the web or the app:** download `ukrainian-family-research.skill` from the [latest release](https://github.com/SubzeroQ/ukrainian-family-research/releases/latest), then Settings → Capabilities → Skills → upload.
 
+**Updates:** the skill checks GitHub once a day and offers to update. By hand: `python3 ~/.claude/skills/ukrainian-family-research/scripts/update.py --apply`, or ask Claude "update the skill".
+
 ## What helps it most
 
 - Names as they were written back home (Іван, not John), plus any spelling you've seen.

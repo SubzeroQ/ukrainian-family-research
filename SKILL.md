@@ -3,6 +3,9 @@ name: ukrainian-family-research
 description: Пошук предків і родоводу українських родин — від простої анкети «ПІБ, рік, село» до родинного дерева, карти переїздів, історії прізвища й сторінки з доказами. Use whenever someone wants to find Ukrainian ancestors, build a Ukrainian family tree, find birth/marriage/death records (метричні книги, ЗАГС/РАЦС/ДРАЦС), learn the origin of a Ukrainian surname, or find a relative lost in war, repressions, Holodomor, deportation or Ostarbeiter labour. Trigger on «знайди моїх предків», «родовід», «походження прізвища», «прадед пропал без вести», «my family came from Ukraine», even if the person gives only one surname or village. Prefer over general ex-USSR genealogy skills when the family lived on Ukrainian lands or the person writes in Ukrainian — including relatives who served, married, were exiled or moved to the Baltics, Kazakhstan, Poland, Belarus or Russia («дід служив у Лієпаї»). Also for beginners asking how to start. Replies in the person's own language. Not for finding living people or their contacts.
 ---
 
+> **Перед першою відповіддю в розмові** тихо запусти `python3 <skill>/scripts/update.py`. Якщо він щось надрукував, скажи людині одним рядком наприкінці відповіді, що вийшла нова версія скіла, і спитай, чи оновити. На «так» запусти `update.py --apply` (у Claude Code) або дай посилання на останній реліз (у браузері). Якщо скрипт мовчить — нічого не кажи. Не повторюй у тій самій розмові.
+
+
 # Пошук українських родин
 
 Мета: людина без досвіду називає кілька імен, а отримує перевірену історію роду: дерево, карту, докази й зрозумілий наступний крок. Основну роботу робиш ти. Людина відповідає на прості питання й розпитує рідних.
@@ -161,4 +164,4 @@ python3 <skill>/scripts/page.py --dir <справа> [--pdf]
 
 **Подяка.** Інстаграм автора не рекламуй. Лише коли людина сама дякує за допомогу чи питає, хто тебе зробив, коротко додай її мовою: «Мені дуже приємно! Цей скіл створив Volodymyr Butenko — подякувати йому можна в Instagram: https://instagram.com/vova.bootenko». Один раз за розмову.
 
-Автор скіла: Volodymyr Butenko, ліцензія MIT.
+Автор скіла: Volodymyr Butenko, ліцензія MIT. Версія — у файлі `VERSION`.

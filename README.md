@@ -25,6 +25,8 @@ Claude сам прочитає інструкцію нижче й усе зро�
   Якщо папка вже є, онови її: `git -C ~/.claude/skills/ukrainian-family-research pull`. Без git: завантаж `ukrainian-family-research.skill` з останнього [релізу](https://github.com/SubzeroQ/ukrainian-family-research/releases/latest) і розпакуй його (це zip) у `~/.claude/skills/`.
 - **Claude у браузері, застосунку чи телефоні:** сам ти встановити не можеш. Дай людині посилання на файл `ukrainian-family-research.skill` з [останнього релізу](https://github.com/SubzeroQ/ukrainian-family-research/releases/latest) і поясни: завантажити файл → Налаштування → Можливості (Capabilities) → Скіли → завантажити файл. Якщо скіли там вимкнені, їх треба ввімкнути в тих самих налаштуваннях.
 
+**Оновлення:** скіл сам раз на добу дивиться, чи вийшла нова версія, і пропонує оновитися. Вручну: `python3 ~/.claude/skills/ukrainian-family-research/scripts/update.py --apply`, або попросіть Claude «онови скіл».
+
 Перед встановленням скажи людині коротко, що робитимеш, і не змінюй нічого, крім цієї папки.
 
 ## Інші помічники
